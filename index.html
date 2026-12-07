@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>个人作品集｜Illustration Design</title>
+  <style>
+    :root {
+      --blue-50: #f4faff;
+      --blue-100: #e8f4ff;
+      --blue-200: #d4eaff;
+      --blue-300: #b7d9f5;
+      --blue-400: #8fc0e6;
+      --blue-500: #6aa7d4;
+      --blue-700: #35698f;
+      --blue-900: #214761;
+      --ink: #263744;
+      --muted: #6f8290;
+      --white: #ffffff;
+      --line: #dcebf5;
+      --shadow-soft: 0 16px 42px rgba(53, 105, 143, 0.12);
+      --shadow-card: 0 10px 26px rgba(53, 105, 143, 0.10);
+      --radius-lg: 26px;
+      --radius-md: 18px;
+      --header-h: 68px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(183, 217, 245, 0.42), transparent 28rem),
+        radial-gradient(circle at 88% 14%, rgba(232, 244, 255, 0.95), transparent 26rem),
+        radial-gradient(circle at 82% 78%, rgba(212, 234, 255, 0.55), transparent 30rem),
+        linear-gradient(180deg, #f8fcff 0%, #f3f9ff 42%, #eef7ff 100%);
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+    a, button { font: inherit; }
+    a { color: inherit; text-decoration: none; }
+    button { border: 0; background: none; cursor: pointer; }
+    img { max-width: 100%; display: block; }
+    ::selection { background: var(--blue-200); color: var(--blue-900); }
+
+    .star-field { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    .star { position: absolute; left: var(--x); top: var(--y); font-size: var(--s); color: rgba(106, 167, 212, 0.34); animation: twinkle var(--d) ease-in-out infinite; }
+    @keyframes twinkle { 0%,100% { opacity: .35; transform: scale(.9) rotate(0deg); } 50% { opacity: .9; transform: scale(1.12) rotate(18deg); } }
+
+    .site-header {
+      position: sticky; top: 0; z-index: 50; height: var(--header-h);
+      display: flex; align-items: center; justify-content: space-between; gap: 20px;
+      padding: 0 clamp(18px, 5vw, 64px);
+      background: rgba(248, 252, 255, 0.82); backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(220, 235, 245, 0.9);
+      transition: box-shadow .25s ease, background .25s ease;
+    }
+    .site-header.scrolled { background: rgba(255,255,255,.92); box-shadow: 0 8px 28px rgba(53,105,143,.10); }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: .04em; }
+    .brand-mark { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 13px 13px 13px 5px; color: #fff; background: linear-gradient(135deg, var(--blue-400), var(--blue-700)); box-shadow: 0 8px 18px rgba(53,105,143,.24); }
+    .main-nav { display: flex; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+    .main-nav::-webkit-scrollbar { display: none; }
+    .main-nav a { position: relative; white-space: nowrap; padding: 8px 13px; border-radius: 999px; color: #526775; font-size: 14px; font-weight: 700; transition: color .2s ease, background .2s ease; }
+    .main-nav a::after { content: ""; position: absolute; left: 50%; bottom: 3px; width: 0; height: 2px; border-radius: 2px; background: var(--blue-500); transform: translateX(-50%); transition: width .22s ease; }
+    .main-nav a:hover, .main-nav a.active { color: var(--blue-700); background: var(--blue-100); }
+    .main-nav a.active::after, .main-nav a:hover::after { width: 18px; }
+
+    main { position: relative; z-index: 1; }
+    section, .work-group { scroll-margin-top: calc(var(--header-h) + 18px); }
+    .container { width: min(1160px, calc(100% - 36px)); margin: 0 auto; }
+
+    .hero { position: relative; padding: clamp(58px, 9vw, 104px) 0 44px; text-align: center; overflow: hidden; }
+    .hero::before { content: ""; position: absolute; width: 520px; height: 520px; left: 50%; top: -260px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(circle, rgba(183,217,245,.58), rgba(232,244,255,.12) 62%, transparent 72%); pointer-events: none; }
+    .hero-inner { position: relative; z-index: 1; }
+    .hero-kicker { display: inline-flex; align-items: center; gap: 8px; padding: 7px 15px; border: 1px solid var(--line); border-radius: 999px; background: rgba(255,255,255,.72); color: var(--blue-700); font-size: 13px; font-weight: 800; letter-spacing: .12em; box-shadow: 0 8px 22px rgba(53,105,143,.08); }
+    .hero h1 { margin: 22px 0 8px; font-size: clamp(48px, 9vw, 92px); line-height: 1; letter-spacing: .08em; font-weight: 500; color: #1f2d38; text-shadow: 0 10px 30px rgba(53,105,143,.12); }
+    .hero-subtitle { color: var(--muted); font-size: clamp(17px, 2.4vw, 24px); font-weight: 500; letter-spacing: .04em; }
+    .hero-tags { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+    .hero-tags span { padding: 7px 14px; border-radius: 999px; background: rgba(255,255,255,.78); border: 1px dashed var(--blue-300); color: var(--blue-700); font-size: 13px; font-weight: 700; }
+
+    .quick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 42px; text-align: left; }
+    .quick-card { position: relative; min-height: 112px; padding: 20px; border-radius: var(--radius-md); background: rgba(255,255,255,.88); border: 1px solid var(--line); box-shadow: var(--shadow-card); overflow: hidden; transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
+    .quick-card::before { content: ""; position: absolute; width: 86px; height: 86px; right: -30px; top: -34px; border-radius: 50%; background: var(--blue-100); opacity: .8; transition: transform .3s ease; }
+    .quick-card:hover { transform: translateY(-6px); border-color: var(--blue-300); box-shadow: var(--shadow-soft); }
+    .quick-card:hover::before { transform: scale(1.25); }
+    .quick-icon { position: relative; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 14px; background: var(--blue-100); color: var(--blue-700); font-size: 19px; margin-bottom: 12px; }
+    .quick-card h3 { position: relative; font-size: 16px; margin-bottom: 3px; }
+    .quick-card p { position: relative; color: var(--muted); font-size: 13px; }
+    .quick-plus { position: absolute; right: 16px; top: 14px; color: var(--blue-400); font-size: 20px; font-weight: 300; transition: transform .25s ease; }
+    .quick-card:hover .quick-plus { transform: rotate(90deg); }
+
+    .section { padding: 54px 0; }
+    .section-heading { text-align: center; margin-bottom: 30px; }
+    .section-heading .kicker { color: var(--blue-500); font-size: 12px; font-weight: 900; letter-spacing: .22em; }
+    .section-heading h2 { position: relative; display: inline-block; font-size: clamp(30px, 4vw, 42px); letter-spacing: .04em; margin: 8px 0 10px; }
+    .section-heading h2::after { content: ""; position: absolute; left: 50%; bottom: -9px; width: 72px; height: 3px; border-radius: 3px; background: linear-gradient(90deg, transparent, var(--blue-400), transparent); transform: translateX(-50%); }
+    .section-heading p { color: var(--muted); font-size: 14px; margin-top: 16px; }
+
+    .about-card { position: relative; display: grid; grid-template-columns: 1.25fr .75fr; gap: 34px; padding: clamp(26px, 4vw, 46px); border-radius: var(--radius-lg); background: rgba(255,255,255,.86); border: 1px solid var(--line); box-shadow: var(--shadow-soft); overflow: hidden; }
+    .about-card::before { content: ""; position: absolute; left: -80px; bottom: -100px; width: 260px; height: 260px; border-radius: 50%; background: radial-gradient(circle, rgba(212,234,255,.75), transparent 70%); }
+    .about-copy { position: relative; z-index: 1; }
+    .section-tag { display: inline-flex; align-items: center; gap: 7px; padding: 6px 13px; border-radius: 999px; background: var(--blue-100); color: var(--blue-700); font-size: 13px; font-weight: 800; margin-bottom: 14px; }
+    .about-copy h2 { font-size: clamp(28px, 3.5vw, 38px); margin-bottom: 14px; }
+    .about-copy p { color: var(--muted); margin-bottom: 14px; white-space: pre-line; }
+    .skill-tags { display: flex; flex-wrap: wrap; gap: 9px; margin: 18px 0 24px; }
+    .skill-tags span { padding: 7px 13px; border-radius: 999px; background: var(--blue-50); border: 1px solid var(--line); color: var(--blue-700); font-size: 13px; font-weight: 700; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 22px; border-radius: 999px; font-weight: 800; font-size: 14px; transition: transform .2s ease, box-shadow .2s ease, background .2s ease; }
+    .btn-primary { color: #fff; background: linear-gradient(135deg, var(--blue-500), var(--blue-700)); box-shadow: 0 12px 24px rgba(53,105,143,.24); }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 16px 30px rgba(53,105,143,.30); }
+
+    .about-photo { position: relative; min-height: 300px; border-radius: 24px; background: linear-gradient(135deg, rgba(232,244,255,.95), rgba(212,234,255,.72)), repeating-linear-gradient(45deg, rgba(255,255,255,.35) 0 12px, transparent 12px 24px); border: 1px solid rgba(143,192,230,.45); display: grid; place-items: center; overflow: hidden; }
+    .about-photo .photo-placeholder { text-align: center; color: var(--blue-700); font-weight: 800; }
+    .about-photo .photo-placeholder .emoji { display: block; font-size: 68px; margin-bottom: 10px; filter: drop-shadow(0 10px 16px rgba(53,105,143,.18)); }
+    .about-avatar { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .about-photo.has-avatar .photo-placeholder { display: none; }
+    .tape { position: absolute; width: 92px; height: 28px; background: rgba(183,217,245,.62); border-left: 1px dashed rgba(255,255,255,.8); border-right: 1px dashed rgba(255,255,255,.8); box-shadow: 0 5px 12px rgba(53,105,143,.10); z-index: 2; }
+    .tape.top { top: 18px; left: 24px; transform: rotate(-8deg); }
+    .tape.bottom { bottom: 18px; right: 24px; transform: rotate(7deg); }
+    .floating-sticker { position: absolute; right: 18px; top: 20px; width: 64px; height: 64px; display: grid; place-items: center; border-radius: 50%; background: #fff; color: var(--blue-700); font-weight: 900; font-size: 13px; box-shadow: var(--shadow-card); animation: floaty 3.6s ease-in-out infinite; z-index: 2; }
+    @keyframes floaty { 0%,100% { transform: translateY(0) rotate(-5deg); } 50% { transform: translateY(-9px) rotate(5deg); } }
+
+    .works-section { padding-top: 34px; }
+    .work-group { margin-bottom: 34px; }
+    .group-head { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+    .group-pill { flex: 0 0 auto; padding: 7px 16px; border-radius: 999px; background: var(--blue-100); color: var(--blue-700); font-size: 14px; font-weight: 900; box-shadow: inset 0 0 0 1px rgba(143,192,230,.35); }
+    .group-line { height: 1px; flex: 1; background: linear-gradient(90deg, var(--blue-300), rgba(220,235,245,.2)); }
+    .group-count { color: var(--muted); font-size: 13px; font-weight: 700; }
+    .duo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .tall-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .square-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+    .wide-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+
+    .art-card { display: block; width: 100%; text-align: left; padding: 0; border-radius: var(--radius-md); background: rgba(255,255,255,.92); border: 1px solid var(--line); overflow: hidden; box-shadow: var(--shadow-card); transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
+    .art-card:hover, .art-card:focus-visible { transform: translateY(-6px); border-color: var(--blue-300); box-shadow: var(--shadow-soft); outline: none; }
+    .art-frame { position: relative; overflow: hidden; display: grid; place-items: center; background: radial-gradient(circle at 30% 22%, rgba(255,255,255,.82), transparent 30%), linear-gradient(145deg, var(--blue-50), var(--blue-100)); color: rgba(53,105,143,.58); }
+    .art-frame::after { content: "✦"; position: absolute; right: 14px; bottom: 10px; color: rgba(106,167,212,.32); font-size: 22px; transition: transform .3s ease; z-index: 2; }
+    .art-card:hover .art-frame::after { transform: rotate(90deg) scale(1.15); }
+    .art-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .tall .art-frame { aspect-ratio: 3 / 4; }
+    .square .art-frame { aspect-ratio: 1 / 1; }
+    .wide .art-frame { aspect-ratio: 16 / 10; }
+    .art-frame .frame-inner { text-align: center; padding: 18px; font-size: 13px; font-weight: 800; }
+    .art-frame .frame-inner .emoji { display: block; font-size: 42px; margin-bottom: 8px; transition: transform .3s ease; }
+    .art-card:hover .emoji { transform: scale(1.08) rotate(-4deg); }
+    .art-meta { padding: 14px 15px 16px; }
+    .art-meta h3 { font-size: 15px; margin-bottom: 3px; }
+    .art-meta p { color: var(--muted); font-size: 12px; }
+    .empty-state { padding: 42px 20px; text-align: center; border: 1px dashed var(--blue-300); border-radius: var(--radius-lg); background: rgba(255,255,255,.72); color: var(--muted); }
+
+    .site-footer { position: relative; z-index: 1; margin-top: 46px; padding: 54px 0 28px; color: #eaf4fb; background: radial-gradient(circle at 18% 0%, rgba(143,192,230,.22), transparent 24rem), linear-gradient(180deg, #28536f, #214761); }
+    .footer-grid { display: grid; grid-template-columns: 1.2fr 1fr 1.2fr; gap: 34px; padding-bottom: 30px; border-bottom: 1px solid rgba(255,255,255,.12); }
+    .footer-col h3 { font-size: 16px; margin-bottom: 14px; }
+    .footer-col p { color: rgba(234,244,251,.72); font-size: 13px; margin-bottom: 12px; }
+    .footer-links { display: grid; gap: 9px; }
+    .footer-links a { color: rgba(234,244,251,.76); font-size: 13px; transition: color .2s ease, transform .2s ease; }
+    .footer-links a:hover { color: #fff; transform: translateX(4px); }
+    .social-pills { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 14px; }
+    .social-pills span { padding: 7px 12px; border-radius: 999px; background: rgba(255,255,255,.10); border: 1px solid rgba(255,255,255,.14); font-size: 12px; }
+    .copyright { text-align: center; color: rgba(234,244,251,.62); font-size: 12px; padding-top: 24px; }
+
+    .lightbox { position: fixed; inset: 0; z-index: 100; display: none; align-items: center; justify-content: center; padding: 22px; background: rgba(24,48,65,.62); backdrop-filter: blur(10px); }
+    .lightbox.open { display: flex; animation: fadeIn .2s ease both; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .modal-card { width: min(760px, 100%); max-height: 92vh; overflow: auto; border-radius: 26px; background: #fff; box-shadow: 0 30px 80px rgba(15,35,49,.35); animation: popIn .25s ease both; }
+    @keyframes popIn { from { opacity: 0; transform: translateY(16px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .modal-close { position: sticky; top: 14px; float: right; z-index: 2; width: 38px; height: 38px; margin: 14px 14px -52px 0; border-radius: 50%; background: rgba(255,255,255,.92); color: var(--blue-900); font-size: 22px; box-shadow: var(--shadow-card); }
+    .modal-image { min-height: 360px; display: grid; place-items: center; text-align: center; padding: 42px; background: radial-gradient(circle at 30% 20%, rgba(255,255,255,.85), transparent 30%), linear-gradient(145deg, var(--blue-50), var(--blue-100)); color: var(--blue-700); }
+    .modal-image img { max-width: 100%; max-height: 68vh; border-radius: 18px; box-shadow: 0 18px 44px rgba(33,71,97,.22); }
+    .modal-body { padding: 24px 28px 30px; }
+    .modal-body h3 { font-size: 22px; margin-bottom: 8px; }
+    .modal-body p { color: var(--muted); font-size: 14px; }
+
+    .back-top { position: fixed; right: 22px; bottom: 22px; z-index: 40; width: 44px; height: 44px; border-radius: 50%; color: #fff; background: linear-gradient(135deg, var(--blue-400), var(--blue-700)); box-shadow: var(--shadow-soft); opacity: 0; visibility: hidden; transform: translateY(12px); transition: .25s ease; }
+    .back-top.show { opacity: 1; visibility: visible; transform: translateY(0); }
+    .reveal { opacity: 0; transform: translateY(22px); transition: opacity .65s ease, transform .65s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 900px) {
+      .quick-grid { grid-template-columns: repeat(2, 1fr); }
+      .about-card { grid-template-columns: 1fr; }
+      .about-photo { min-height: 250px; }
+      .duo-grid { grid-template-columns: 1fr; }
+      .square-grid { grid-template-columns: repeat(2, 1fr); }
+      .wide-grid { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .site-header { height: auto; min-height: var(--header-h); padding-top: 10px; padding-bottom: 10px; flex-direction: column; align-items: flex-start; }
+      .main-nav { width: 100%; }
+      .quick-grid, .tall-grid { grid-template-columns: 1fr; }
+      .square-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+      .group-head { gap: 10px; }
+      .group-count { display: none; }
+      .modal-image { min-height: 260px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+      .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="star-field" aria-hidden="true">
+    <span class="star" style="--x:6%;--y:18%;--s:14px;--d:3.2s;">✦</span>
+    <span class="star" style="--x:14%;--y:46%;--s:10px;--d:4.1s;">✧</span>
+    <span class="star" style="--x:22%;--y:72%;--s:13px;--d:3.7s;">✦</span>
+    <span class="star" style="--x:31%;--y:12%;--s:9px;--d:4.6s;">✧</span>
+    <span class="star" style="--x:44%;--y:84%;--s:12px;--d:3.4s;">✦</span>
+    <span class="star" style="--x:58%;--y:16%;--s:11px;--d:4.3s;">✧</span>
+    <span class="star" style="--x:68%;--y:62%;--s:15px;--d:3.9s;">✦</span>
+    <span class="star" style="--x:78%;--y:30%;--s:10px;--d:4.8s;">✧</span>
+    <span class="star" style="--x:88%;--y:76%;--s:13px;--d:3.5s;">✦</span>
+    <span class="star" style="--x:94%;--y:22%;--s:9px;--d:4.2s;">✧</span>
+    <span class="star" style="--x:4%;--y:88%;--s:11px;--d:4.5s;">✧</span>
+    <span class="star" style="--x:91%;--y:48%;--s:12px;--d:3.8s;">✦</span>
+  </div>
+
+  <header class="site-header" id="siteHeader">
+    <a class="brand" href="#home" aria-label="返回首页">
+      <span class="brand-mark">✦</span>
+      <span>首页</span>
+    </a>
+    <nav class="main-nav" id="mainNav" aria-label="主导航">
+      <a href="#works" data-nav="works">作品</a>
+      <a href="#contact" data-nav="contact">联系</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="container hero-inner">
+        <span class="hero-kicker">✦ WELCOME TO MY ART WORLD</span>
+        <h1>PORTFOLIO</h1>
+        <p class="hero-subtitle">Illustration Design</p>
+        <div class="hero-tags">
+          <span>角色设计</span>
+          <span>半身插画</span>
+          <span>头像约稿</span>
+          <span>线稿草图</span>
+        </div>
+
+        <div class="quick-grid">
+          <a class="quick-card" href="#works">
+            <span class="quick-plus">+</span>
+            <span class="quick-icon">✨</span>
+            <h3>最新作品</h3>
+            <p>浏览全部插画与练习</p>
+          </a>
+          <a class="quick-card" href="#works">
+            <span class="quick-plus">+</span>
+            <span class="quick-icon">🧍</span>
+            <h3>角色立绘</h3>
+            <p>全身角色与设定展示</p>
+          </a>
+          <a class="quick-card" href="#works">
+            <span class="quick-plus">+</span>
+            <span class="quick-icon">🧑‍🎨</span>
+            <h3>头像半身</h3>
+            <p>头像、半身与氛围插画</p>
+          </a>
+          <a class="quick-card" href="#works">
+            <span class="quick-plus">+</span>
+            <span class="quick-icon">✏️</span>
+            <h3>线稿草图</h3>
+            <p>草稿、线稿与创作过程</p>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="about">
+      <div class="container">
+        <div class="about-card reveal">
+          <div class="about-copy">
+            <span class="section-tag">🌷 About Me</span>
+            <h2>关于我</h2>
+            <p id="aboutIntro">这里可以写你的名字、绘画方向、喜欢的风格和创作经历。登录后台保存简介后，这里会自动更新。</p>
+            <div class="skill-tags">
+              <span>Procreate</span>
+              <span>Photoshop</span>
+              <span>角色设计</span>
+              <span>头像插画</span>
+              <span>线稿练习</span>
+            </div>
+            <a class="btn btn-primary" href="#works">查看我的作品 →</a>
+          </div>
+
+          <div class="about-photo" id="aboutPhoto">
+            <span class="tape top"></span>
+            <span class="tape bottom"></span>
+            <div class="floating-sticker">Hi!</div>
+            <img class="about-avatar" id="aboutAvatar" alt="个人头像" style="display:none;">
+            <div class="photo-placeholder">
+              <span class="emoji">🐰</span>
+              <span>在后台上传头像后自动显示</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section works-section" id="works">
+      <div class="container">
+        <div class="section-heading reveal">
+          <span class="kicker">MY GALLERY</span>
+          <h2>作品展示</h2>
+          <p>作品按后台填写的分类自动分组，点击图片可查看大图。</p>
+        </div>
+        <div id="worksRoot"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="contact">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h3>关于本站</h3>
+          <p>这是一个用于展示插画、角色立绘、头像和线稿练习的个人作品集网站。作品和简介可在后台更新。</p>
+          <div class="social-pills">
+            <span>小红书</span>
+            <span>Instagram</span>
+            <span>Lofter</span>
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h3>快速导航</h3>
+          <div class="footer-links">
+            <a href="#home">返回首页</a>
+            <a href="#works">全部作品</a>
+            <a href="#about">关于我</a>
+            <a href="admin.html">后台管理</a>
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h3>联系信息</h3>
+          <p>邮箱：your@email.com</p>
+          <p>微信 / QQ：替换成你的联系方式</p>
+          <p>约稿状态：开放 / 暂不开放</p>
+        </div>
+      </div>
+      <div class="copyright">© 2026 My Portfolio · Illustration Design</div>
+    </div>
+  </footer>
+
+  <button class="back-top" id="backTop" type="button" aria-label="返回顶部">↑</button>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" id="modalClose" type="button" aria-label="关闭弹窗">×</button>
+      <div class="modal-image">
+        <img id="modalImage" src="" alt="作品大图">
+      </div>
+      <div class="modal-body">
+        <h3 id="modalTitle">作品名称</h3>
+        <p id="modalDesc">作品介绍</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./config.js"></script>
+  <script>
+    const sb = window.supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.key);
+
+    const header = document.getElementById('siteHeader');
+    const backTop = document.getElementById('backTop');
+    const mainNav = document.getElementById('mainNav');
+    const worksRoot = document.getElementById('worksRoot');
+    const aboutIntro = document.getElementById('aboutIntro');
+    const aboutPhoto = document.getElementById('aboutPhoto');
+    const aboutAvatar = document.getElementById('aboutAvatar');
+
+    const lightbox = document.getElementById('lightbox');
+    const modalClose = document.getElementById('modalClose');
+    const modalImage = document.getElementById('modalImage');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalDesc = document.getElementById('modalDesc');
+
+    function escapeHtml(value) {
+      return String(value == null ? '' : value)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#39;');
+    }
+
+    function onScroll() {
+      const y = window.scrollY;
+      header.classList.toggle('scrolled', y > 12);
+      backTop.classList.toggle('show', y > 420);
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    backTop.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    function observeReveal() {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12 });
+      document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    }
+
+    function setupNavObserver() {
+      const navLinks = document.querySelectorAll('.main-nav a[data-nav]');
+      const navTargets = document.querySelectorAll('section[id], .work-group[id]');
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+          const id = entry.target.id;
+          navLinks.forEach(link => {
+            link.classList.toggle('active', link.dataset.nav === id);
+          });
+        });
+      }, { rootMargin: '-35% 0px -55% 0px', threshold: 0 });
+      navTargets.forEach(target => observer.observe(target));
+    }
+
+    function layoutFor(category) {
+      const text = String(category || '').toLowerCase();
+      if (text.includes('立绘') || text.includes('全身')) {
+        return { grid: 'tall-grid', ratio: 'tall' };
+      }
+      if (text.includes('半身')) {
+        return { grid: 'tall-grid', ratio: 'tall' };
+      }
+      if (text.includes('头像')) {
+        return { grid: 'square-grid', ratio: 'square' };
+      }
+      if (text.includes('线稿') || text.includes('草图')) {
+        return { grid: 'wide-grid', ratio: 'wide' };
+      }
+      return { grid: 'wide-grid', ratio: 'wide' };
+    }
+
+    function groupOrder(category) {
+      const text = String(category || '');
+      if (text.includes('立绘') || text.includes('全身')) return 1;
+      if (text.includes('半身')) return 2;
+      if (text.includes('头像')) return 3;
+      if (text.includes('线稿') || text.includes('草图')) return 4;
+      return 9;
+    }
+
+    async function loadProfile() {
+      const { data, error } = await sb
+        .from('profile')
+        .select('*')
+        .eq('id', 1)
+        .maybeSingle();
+
+      if (error) throw error;
+
+      if (data) {
+        if (data.intro) aboutIntro.innerText = data.intro;
+        if (data.avatar_url) {
+          aboutAvatar.src = data.avatar_url;
+          aboutAvatar.style.display = 'block';
+          aboutPhoto.classList.add('has-avatar');
+        }
+      }
+    }
+
+    function renderWorks(works) {
+      if (!works.length) {
+        worksRoot.innerHTML = '<div class="empty-state">还没有作品。请先打开 admin.html 上传作品，并填写分类。</div>';
+        return;
+      }
+
+      const groups = new Map();
+      works.forEach(work => {
+        const category = work.category || '未分类';
+        if (!groups.has(category)) groups.set(category, []);
+        groups.get(category).push(work);
+      });
+
+      const sortedCategories = Array.from(groups.keys()).sort((a, b) => {
+        const orderDiff = groupOrder(a) - groupOrder(b);
+        return orderDiff !== 0 ? orderDiff : a.localeCompare(b, 'zh-CN');
+      });
+
+      let navHtml = '<a href="#works" data-nav="works">作品</a>';
+      let html = '';
+
+      sortedCategories.forEach((category, groupIndex) => {
+        const groupId = 'work-group-' + groupIndex;
+        const items = groups.get(category);
+        const layout = layoutFor(category);
+        navHtml += `<a href="#${groupId}" data-nav="${groupId}">${escapeHtml(category)}</a>`;
+
+        const cards = items.map((work, index) => {
+          const title = `${category} ${String(index + 1).padStart(2, '0')}`;
+          const imageUrl = work.img_url || '';
+          return `
+            <button class="art-card ${layout.ratio}" type="button"
+              data-title="${escapeHtml(title)}"
+              data-desc="${escapeHtml(category)}"
+              data-img="${escapeHtml(imageUrl)}">
+              <div class="art-frame">
+                <img src="${escapeHtml(imageUrl)}" alt="${escapeHtml(title)}" loading="lazy">
+              </div>
+              <div class="art-meta">
+                <h3>${escapeHtml(title)}</h3>
+                <p>${escapeHtml(category)}</p>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        html += `
+          <div class="work-group reveal" id="${groupId}">
+            <div class="group-head">
+              <span class="group-pill">${escapeHtml(category)}</span>
+              <span class="group-line"></span>
+              <span class="group-count">${String(items.length).padStart(2, '0')} Works</span>
+            </div>
+            <div class="${layout.grid}">${cards}</div>
+          </div>
+        `;
+      });
+
+      navHtml += '<a href="#contact" data-nav="contact">联系</a>';
+      mainNav.innerHTML = navHtml;
+      worksRoot.innerHTML = html;
+
+      observeReveal();
+      setupNavObserver();
+    }
+
+    async function loadWorks() {
+      const { data, error } = await sb
+        .from('works')
+        .select('*')
+        .order('sort', { ascending: true });
+
+      if (error) throw error;
+      renderWorks(data || []);
+    }
+
+    function openLightbox(card) {
+      modalImage.src = card.dataset.img || '';
+      modalTitle.textContent = card.dataset.title || '作品名称';
+      modalDesc.textContent = card.dataset.desc || '作品介绍';
+      lightbox.classList.add('open');
+      lightbox.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+      modalClose.focus();
+    }
+
+    function closeLightbox() {
+      lightbox.classList.remove('open');
+      lightbox.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+      modalImage.src = '';
+    }
+
+    document.addEventListener('click', (event) => {
+      const card = event.target.closest('.art-card');
+      if (card) openLightbox(card);
+    });
+
+    modalClose.addEventListener('click', closeLightbox);
+    lightbox.addEventListener('click', (event) => {
+      if (event.target === lightbox) closeLightbox();
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && lightbox.classList.contains('open')) closeLightbox();
+    });
+
+    observeReveal();
+
+    (async function init() {
+      try {
+        await loadProfile();
+        await loadWorks();
+      } catch (error) {
+        worksRoot.innerHTML = `<div class="empty-state">读取作品失败：${escapeHtml(error.message)}</div>`;
+        console.error(error);
+      }
+    })();
+  </script>
+</body>
+</html>
+<!-- （注：内容由AI生成） -->
