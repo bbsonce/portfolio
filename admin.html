@@ -1,313 +1,409 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>作品集后台</title>
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>作品集后台</title>
 
-    body {
-      font-family: "微软雅黑", "PingFang SC", sans-serif;
-      background: #f0f3f1;
-      color: #333;
-      padding: 24px 16px;
-    }
+<!-- =====================================================
+     ★★★ 第一步：只改这四行，填你自己的 Supabase 信息 ★★★
+     （以前的 config.js 内容原样复制到这里）
+     ===================================================== -->
+<script>
+var SUPABASE_CONFIG = {
+  url:    "https://dlniamidiegtuhxiaykt.supabase.co",   // 项目地址
+  key:    "sb_publishable_AjT9d6dAzpMFjRpGjxIDkw_0YJLfUAQ",               // anon public key
+  bucket: "portfolio-img",                              // 存储桶名字
+  pwd:    "112233"                          // 进后台要输的口令
+};
+</script>
 
-    .wrap {
-      max-width: 820px;
-      margin: 0 auto;
-    }
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  font-family:"PingFang SC","Microsoft YaHei",-apple-system,sans-serif;
+  background:#F1F4F2;color:#2E3633;padding:20px 14px 60px;line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:920px;margin:0 auto}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.topbar h1{font-size:19px;font-weight:600;letter-spacing:.02em;display:flex;align-items:center;gap:9px}
+.dot{width:9px;height:9px;border-radius:50%;background:#668877;display:inline-block}
+.topbar a{font-size:13px;color:#668877;text-decoration:none;border:1px solid #D5DEDA;padding:7px 14px;border-radius:999px;transition:.18s}
+.topbar a:hover{background:#668877;color:#fff;border-color:#668877}
+.box{background:#fff;border-radius:16px;padding:22px 22px 24px;margin-bottom:18px;box-shadow:0 3px 14px rgba(40,60,50,.06);border:1px solid #E8EEEA}
+h2{font-size:16.5px;font-weight:600;margin-bottom:12px;color:#26332D;display:flex;align-items:center;gap:8px}
+h2 .cnt{font-size:13px;color:#8A9A92;font-weight:400}
+.tip{font-size:12.5px;color:#8A9A92;line-height:1.8;margin-bottom:14px}
+input[type=password],input[type=text],textarea{
+  width:100%;padding:12px 14px;border:1px solid #D5DEDA;border-radius:10px;
+  font-size:15px;font-family:inherit;outline:none;background:#FAFCFB;transition:.18s;
+}
+input:focus,textarea:focus{border-color:#668877;background:#fff;box-shadow:0 0 0 3px rgba(102,136,119,.12)}
+textarea{min-height:130px;resize:vertical;line-height:1.8}
+button{
+  padding:11px 20px;border:none;border-radius:10px;background:#668877;color:#fff;
+  font-size:14.5px;font-family:inherit;cursor:pointer;transition:.18s;
+}
+button:hover{background:#557565}
+button:disabled{opacity:.55;cursor:not-allowed}
+button.ghost{background:transparent;color:#557565;border:1px solid #D5DEDA}
+button.ghost:hover{background:#F1F6F3}
+button.danger{background:#C25B5B;font-size:12.5px;padding:8px 10px;width:100%;margin-top:9px}
+button.danger:hover{background:#A84949}
+.msg{display:none;padding:11px 14px;border-radius:10px;margin-top:12px;font-size:13.5px;line-height:1.7}
+.msg.success{display:block;background:#E9F6EE;color:#237A46}
+.msg.error{display:block;background:#FBE9EC;color:#A93A4A}
+.msg.info{display:block;background:#F1F5F3;color:#5C6F66}
 
-    .box {
-      background: #fff;
-      border-radius: 16px;
-      padding: 26px;
-      margin-bottom: 22px;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.07);
-    }
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row input{flex:1;min-width:200px}
 
-    h2 {
-      font-size: 20px;
-      margin-bottom: 16px;
-      color: #222;
-    }
+/* 上传区 */
+.drop{position:relative;border:1.5px dashed #D5DEDA;border-radius:12px;background:#FAFCFB;padding:22px;text-align:center;cursor:pointer;transition:.18s;margin-bottom:12px}
+.drop:hover,.drop.over{border-color:#668877;background:#F3F8F5}
+.drop input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.drop .ico{font-size:24px;margin-bottom:4px}
+.drop b{display:block;font-size:14px;font-weight:500;color:#3A4A43}
+.drop small{color:#95A39C;font-size:12px}
+.prev{position:relative;border-radius:12px;overflow:hidden;margin-bottom:12px;background:#EFF3F1}
+.prev img{width:100%;max-height:340px;object-fit:contain;display:block}
 
-    input,
-    textarea {
-      width: 100%;
-      padding: 12px;
-      border: 1px solid #cfd8d3;
-      border-radius: 9px;
-      font-size: 15px;
-      margin-bottom: 12px;
-      font-family: inherit;
-      outline: none;
-    }
+/* 作品网格 */
+.work-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;margin-top:6px}
+.work-item{border:1px solid #E8EEEA;border-radius:12px;overflow:hidden;background:#FAFCFB}
+.work-item img{width:100%;height:145px;object-fit:cover;display:block;background:#EEF2F0}
+.work-info{padding:10px 12px 12px}
+.work-cate{font-size:13.5px;font-weight:600;color:#35564A;word-break:break-all}
+.work-meta{font-size:11.5px;color:#95A39C;margin-top:3px}
+.empty{color:#8A9A92;padding:26px 12px;text-align:center;font-size:13.5px;grid-column:1/-1}
 
-    input:focus,
-    textarea:focus {
-      border-color: #668877;
-    }
+/* 配置缺失提示 */
+.noconfig{background:#FFF7E8;border:1px solid #F0DDB6;border-radius:12px;padding:16px 18px;font-size:13.5px;color:#8A6A28;line-height:1.9}
+.noconfig code{background:#fff;padding:1px 6px;border-radius:5px;font-size:12.5px;color:#A9701E}
 
-    textarea {
-      resize: vertical;
-      min-height: 130px;
-      line-height: 1.7;
-    }
-
-    button {
-      padding: 12px 22px;
-      border: none;
-      border-radius: 9px;
-      background: #668877;
-      color: #fff;
-      font-size: 15px;
-      cursor: pointer;
-    }
-
-    button:hover {
-      background: #557565;
-    }
-
-    button:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
-    .msg {
-      display: none;
-      padding: 10px 12px;
-      border-radius: 8px;
-      margin-top: 12px;
-      font-size: 14px;
-      line-height: 1.6;
-    }
-
-    .msg.success {
-      display: block;
-      background: #e8f6ee;
-      color: #279955;
-    }
-
-    .msg.error {
-      display: block;
-      background: #f8e9ec;
-      color: #bb3344;
-    }
-
-    .back {
-      text-align: center;
-      margin-top: 8px;
-    }
-
-    .back a {
-      color: #668877;
-      text-decoration: none;
-    }
-
-    .tip {
-      font-size: 13px;
-      color: #888;
-      line-height: 1.7;
-      margin-bottom: 12px;
-    }
-  </style>
+@media (max-width:520px){
+  body{padding:14px 12px 50px}
+  .box{padding:18px 16px 20px;border-radius:14px}
+  .work-grid{grid-template-columns:repeat(2,1fr);gap:10px}
+  .work-item img{height:110px}
+  .topbar h1{font-size:17px}
+}
+</style>
 </head>
 <body>
-  <div class="wrap">
-    <!-- 登录区域 -->
-    <div class="box">
-      <h2>后台登录</h2>
-      <input type="password" id="pwdInput" placeholder="请输入后台口令">
-      <button id="loginBtn">登录后台</button>
-      <div id="msg" class="msg"></div>
-    </div>
+<div class="wrap">
 
-    <!-- 登录成功后显示 -->
-    <div id="panel" style="display:none;">
-      <div class="box">
-        <h2>修改个人简介和头像</h2>
-        <p class="tip">头像建议使用正方形图片，例如 JPG 或 PNG。</p>
-        <input type="file" id="avatarFile" accept="image/*">
-        <textarea id="introInput" placeholder="在这里写你的个人介绍"></textarea>
-        <button id="saveIntroBtn">保存简介</button>
-      </div>
+  <div class="topbar">
+    <h1><span class="dot"></span><span>作品集后台</span></h1>
+    <a href="index.html">← 回到前台</a>
+  </div>
 
-      <div class="box">
-        <h2>上传新作品</h2>
-        <p class="tip">先选择图片，再填写分类，例如：插画、海报、摄影。</p>
-        <input type="file" id="workFile" accept="image/*">
-        <input type="text" id="cateInput" placeholder="作品分类，例如：插画 / 海报">
-        <button id="uploadWorkBtn">上传作品</button>
-      </div>
-
-      <div class="back">
-        <a href="index.html">回到前台主页</a>
-      </div>
+  <!-- 配置缺失提示（自动显示） -->
+  <div class="box" id="configWarn" style="display:none">
+    <h2>⚠️ 还没填 Supabase 配置</h2>
+    <div class="noconfig">
+      用记事本 / VS Code 打开这个 html 文件，代码最上面有一段 <code>var SUPABASE_CONFIG = {...}</code>，
+      把 <code>url</code>、<code>key</code>、<code>bucket</code>、<code>pwd</code> 四项换成你自己项目里的值即可（改完保存再刷新）。
+      以前 <code>config.js</code> 里的内容可以原样复制进来。
     </div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="./config.js"></script>
+  <!-- ===== 登录 ===== -->
+  <div class="box" id="loginBox">
+    <h2>后台登录</h2>
+    <p class="tip">输入后台口令进入管理面板。</p>
+    <input type="password" id="pwdInput" placeholder="请输入后台口令" autocomplete="current-password">
+    <div style="margin-top:12px"><button id="loginBtn">登录后台</button></div>
+    <div id="msg" class="msg"></div>
+  </div>
 
-  <script>
-    const sb = window.supabase.createClient(
-      SUPABASE_CONFIG.url,
-      SUPABASE_CONFIG.key
-    );
+  <!-- ===== 管理面板 ===== -->
+  <div id="panel" style="display:none">
 
-    const pwdTrue = SUPABASE_CONFIG.pwd;
+    <div class="box">
+      <h2>作品管理 <span class="cnt">共 <span id="workCount">0</span> 条</span></h2>
+      <p class="tip">列出数据库里的全部作品；删除会同时删掉存储桶里的图片，删了不能恢复。</p>
+      <button class="ghost" id="refreshWorksBtn">刷新列表</button>
+      <div id="workGrid" class="work-grid"></div>
+    </div>
 
-    const pwdInput = document.getElementById("pwdInput");
-    const loginBtn = document.getElementById("loginBtn");
-    const panel = document.getElementById("panel");
-    const msgBox = document.getElementById("msg");
+    <div class="box">
+      <h2>上传新作品</h2>
+      <p class="tip">先选图片，再填分类。分类文字保持一致，前台才会归到同一组。</p>
+      <div class="drop" id="dropZone">
+        <input type="file" id="workFile" accept="image/*">
+        <div class="ico">🖼️</div>
+        <b>点击选择图片 / 拖进来</b>
+        <small>手机可直接从相册选或拍照</small>
+      </div>
+      <div id="workPrev" class="prev" style="display:none"></div>
+      <input type="text" id="cateInput" placeholder="作品分类，例如：海报 / 插画">
+      <div style="margin-top:12px"><button id="uploadWorkBtn">上传作品</button></div>
+      <div id="uploadMsg" class="msg"></div>
+    </div>
 
-    const avatarFile = document.getElementById("avatarFile");
-    const introInput = document.getElementById("introInput");
-    const saveIntroBtn = document.getElementById("saveIntroBtn");
+    <div class="box">
+      <h2>个人简介与头像</h2>
+      <p class="tip">头像建议用正方形图片，简介支持换行。</p>
+      <div class="drop" id="avatarDrop">
+        <input type="file" id="avatarFile" accept="image/*">
+        <div class="ico">🙂</div>
+        <b>选择头像（可跳过）</b>
+        <small>不选则只更新简介</small>
+      </div>
+      <div id="avatarPrev" class="prev" style="display:none"></div>
+      <textarea id="introInput" placeholder="在这里写你的个人介绍"></textarea>
+      <div style="margin-top:12px"><button id="saveIntroBtn">保存简介</button></div>
+      <div id="profileMsg" class="msg"></div>
+    </div>
 
-    const workFile = document.getElementById("workFile");
-    const cateInput = document.getElementById("cateInput");
-    const uploadWorkBtn = document.getElementById("uploadWorkBtn");
+  </div>
+</div>
 
-    function showMsg(text, type) {
-      msgBox.innerText = text;
-      msgBox.className = "msg " + type;
+<!-- ============ Supabase 官方 SDK ============ -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+/* ================= 初始化 ================= */
+const CFG = window.SUPABASE_CONFIG || {};
+const SDK_OK = !!(window.supabase && window.supabase.createClient);
+const CONFIG_OK = !!(CFG.url && CFG.key && !CFG.url.includes('你的项目编号') && !CFG.key.includes('你的 anon'));
+
+const $ = id => document.getElementById(id);
+let sb = null, BUCKET = CFG.bucket || 'works';
+
+if(!CONFIG_OK){
+  $('configWarn').style.display = 'block';
+  $('loginBtn').disabled = true;
+}else if(!SDK_OK){
+  $('configWarn').style.display = 'block';
+  $('configWarn').querySelector('h2').textContent = '⚠️ Supabase 组件未加载成功';
+  $('configWarn').querySelector('.noconfig').textContent = '页面依赖的 supabase-js 没有从网络加载下来。检查网络后刷新；或改用国内可访问的 CDN 地址替换文件里的 script 标签。';
+  $('loginBtn').disabled = true;
+}else{
+  sb = window.supabase.createClient(CFG.url, CFG.key);
+}
+
+function show(el, text, type){
+  el.textContent = text;
+  el.className = 'msg ' + type;
+}
+
+/* ================= 登录 ================= */
+const loginBtn = $('loginBtn'), pwdInput = $('pwdInput'), msg = $('msg');
+const panel = $('panel'), loginBox = $('loginBox');
+
+function doLogin(){
+  if(!CONFIG_OK){
+    show(msg, '配置未填写，无法连接数据库。请先按文件顶部的注释填写 SUPABASE_CONFIG。', 'error');
+    return;
+  }
+  if(pwdInput.value.trim() !== String(CFG.pwd)){
+    show(msg, '口令错误，请重新输入。', 'error');
+    return;
+  }
+  show(msg, '登录成功！', 'success');
+  sessionStorage.setItem('pf_admin_ok', '1');
+  loginBox.style.display = 'none';
+  panel.style.display = 'block';
+  Promise.all([loadWorks(), loadIntro()]);
+}
+loginBtn.addEventListener('click', doLogin);
+pwdInput.addEventListener('keydown', e => { if(e.key === 'Enter') doLogin(); });
+
+/* 刷新后保持登录（同一标签页） */
+if(CONFIG_OK && sessionStorage.getItem('pf_admin_ok') === '1'){
+  loginBox.style.display = 'none';
+  panel.style.display = 'block';
+  loadWorks(); loadIntro();
+}
+
+/* ================= 通用：上传文件 ================= */
+async function uploadFile(file){
+  const safeName = file.name.replace(/[^\w.\-]+/g, '_');
+  const path = Date.now() + '_' + safeName;
+  const { error } = await sb.storage.from(BUCKET).upload(path, file, { cacheControl:'3600', upsert:false });
+  if(error) throw error;
+  const { data } = sb.storage.from(BUCKET).getPublicUrl(path);
+  return data.publicUrl;
+}
+
+function getStoragePath(url){
+  if(!url) return null;
+  const marker = '/object/public/';
+  const i = url.indexOf(marker);
+  if(i === -1) return null;
+  let p = decodeURIComponent(url.slice(i + marker.length).split('?')[0]);
+  if(p.startsWith(BUCKET + '/')) p = p.slice(BUCKET.length + 1);
+  return p || null;
+}
+
+/* ================= 作品列表 ================= */
+const workGrid = $('workGrid'), workCount = $('workCount');
+
+async function loadWorks(){
+  if(!sb) return;
+  workGrid.innerHTML = '<div class="empty">加载中…</div>';
+  try{
+    const { data, error } = await sb.from('works').select('*').order('id', { ascending:false });
+    if(error) throw error;
+
+    const list = data || [];
+    workCount.textContent = list.length;
+
+    if(!list.length){
+      workGrid.innerHTML = '<div class="empty">数据库里还没有作品。</div>';
+      return;
     }
 
-    loginBtn.onclick = function () {
-      if (pwdInput.value === pwdTrue) {
-        showMsg("登录成功！", "success");
-        panel.style.display = "block";
-        loadIntro();
-      } else {
-        showMsg("口令错误，请重新输入。", "error");
-      }
-    };
+    workGrid.innerHTML = '';
+    list.forEach(item => {
+      const card = document.createElement('div');
+      card.className = 'work-item';
 
-    pwdInput.addEventListener("keydown", function (event) {
-      if (event.key === "Enter") {
-        loginBtn.click();
-      }
+      const img = document.createElement('img');
+      img.src = item.img_url || '';
+      img.alt = item.category || '作品';
+      img.loading = 'lazy';
+
+      const info = document.createElement('div');
+      info.className = 'work-info';
+
+      const cate = document.createElement('div');
+      cate.className = 'work-cate';
+      cate.textContent = item.category || '未分类';
+
+      const meta = document.createElement('div');
+      meta.className = 'work-meta';
+      meta.textContent = 'ID：' + item.id;
+
+      const btn = document.createElement('button');
+      btn.className = 'danger';
+      btn.textContent = '删除这条';
+      btn.addEventListener('click', () => deleteWork(item.id, item.img_url, btn));
+
+      info.appendChild(cate);
+      info.appendChild(meta);
+      info.appendChild(btn);
+      card.appendChild(img);
+      card.appendChild(info);
+      workGrid.appendChild(card);
     });
+  }catch(err){
+    workGrid.innerHTML = '<div class="empty">读取失败：' + (err.message || err) + '</div>';
+  }
+}
 
-    async function loadIntro() {
-      try {
-        const { data, error } = await sb
-          .from("profile")
-          .select("*")
-          .eq("id", 1)
-          .maybeSingle();
+$('refreshWorksBtn').addEventListener('click', loadWorks);
 
-        if (error) throw error;
+/* ================= 删除作品 ================= */
+async function deleteWork(id, imgUrl, btn){
+  if(!confirm('确定删除这条作品吗？前台也会消失，不能恢复。')) return;
+  btn.disabled = true; btn.textContent = '删除中…';
+  try{
+    const { error } = await sb.from('works').delete().eq('id', id);
+    if(error) throw error;
+    const path = getStoragePath(imgUrl);
+    if(path) await sb.storage.from(BUCKET).remove([path]);
+    await loadWorks();
+  }catch(err){
+    alert('删除失败：' + (err.message || err));
+    btn.disabled = false; btn.textContent = '删除这条';
+  }
+}
 
-        if (data) {
-          introInput.value = data.intro || "";
-        }
-      } catch (err) {
-        showMsg("读取简介失败：" + err.message, "error");
-      }
-    }
+/* ================= 上传作品 ================= */
+const workFile = $('workFile'), cateInput = $('cateInput'),
+      uploadWorkBtn = $('uploadWorkBtn'), uploadMsg = $('uploadMsg'),
+      dropZone = $('dropZone'), workPrev = $('workPrev');
 
-    async function uploadFile(file) {
-      const safeName = file.name.replace(/[^\w.\-]+/g, "_");
-      const filePath = Date.now() + "_" + safeName;
+function bindDrop(zone, input, prevBox, onPick){
+  function render(){
+    const f = input.files[0];
+    if(!f){ prevBox.style.display = 'none'; prevBox.innerHTML = ''; return; }
+    const url = URL.createObjectURL(f);
+    prevBox.style.display = 'block';
+    prevBox.innerHTML = '<img alt="预览">';
+    prevBox.querySelector('img').src = url;
+    if(onPick) onPick(f);
+  }
+  input.addEventListener('change', render);
+  ['dragenter','dragover'].forEach(ev => zone.addEventListener(ev, e => { e.preventDefault(); zone.classList.add('over'); }));
+  ['dragleave','drop'].forEach(ev => zone.addEventListener(ev, e => { e.preventDefault(); zone.classList.remove('over'); }));
+  zone.addEventListener('drop', e => {
+    if(e.dataTransfer.files.length){ input.files = e.dataTransfer.files; render(); }
+  });
+}
+bindDrop(dropZone, workFile, workPrev);
+bindDrop($('avatarDrop'), $('avatarFile'), $('avatarPrev'));
 
-      const { error: uploadError } = await sb.storage
-        .from(SUPABASE_CONFIG.bucket)
-        .upload(filePath, file, {
-          cacheControl: "3600",
-          upsert: false
-        });
+uploadWorkBtn.addEventListener('click', async () => {
+  uploadWorkBtn.disabled = true;
+  const old = uploadWorkBtn.textContent;
+  uploadWorkBtn.textContent = '上传中…';
+  try{
+    const file = workFile.files[0];
+    const category = cateInput.value.trim();
+    if(!file){ show(uploadMsg, '请先选择图片。', 'error'); return; }
+    if(!category){ show(uploadMsg, '请填写分类。', 'error'); return; }
 
-      if (uploadError) throw uploadError;
+    const imgUrl = await uploadFile(file);
+    const { error } = await sb.from('works').insert({ category, img_url: imgUrl, sort: 0 });
+    if(error) throw error;
 
-      const { data: urlData } = sb.storage
-        .from(SUPABASE_CONFIG.bucket)
-        .getPublicUrl(filePath);
+    show(uploadMsg, '上传成功！前台刷新即可看到。', 'success');
+    workFile.value = ''; cateInput.value = '';
+    workPrev.style.display = 'none'; workPrev.innerHTML = '';
+    await loadWorks();
+  }catch(err){
+    show(uploadMsg, '上传失败：' + (err.message || err), 'error');
+  }finally{
+    uploadWorkBtn.disabled = false;
+    uploadWorkBtn.textContent = old;
+  }
+});
 
-      return urlData.publicUrl;
-    }
+/* ================= 简介 / 头像 ================= */
+const introInput = $('introInput'), avatarFile = $('avatarFile'),
+      saveIntroBtn = $('saveIntroBtn'), profileMsg = $('profileMsg');
 
-    saveIntroBtn.onclick = async function () {
-      saveIntroBtn.disabled = true;
+async function loadIntro(){
+  if(!sb) return;
+  try{
+    const { data, error } = await sb.from('profile').select('*').eq('id', 1).maybeSingle();
+    if(error) throw error;
+    if(data) introInput.value = data.intro || '';
+  }catch(err){
+    show(profileMsg, '读取简介失败：' + (err.message || err), 'error');
+  }
+}
 
-      try {
-        let avatarUrl = null;
+saveIntroBtn.addEventListener('click', async () => {
+  saveIntroBtn.disabled = true;
+  const old = saveIntroBtn.textContent;
+  saveIntroBtn.textContent = '保存中…';
+  try{
+    let avatarUrl = null;
+    if(avatarFile.files[0]) avatarUrl = await uploadFile(avatarFile.files[0]);
 
-        if (avatarFile.files[0]) {
-          avatarUrl = await uploadFile(avatarFile.files[0]);
-        }
+    const payload = { id: 1, intro: introInput.value, updated_at: new Date().toISOString() };
+    if(avatarUrl) payload.avatar_url = avatarUrl;
 
-        const payload = {
-          id: 1,
-          intro: introInput.value,
-          updated_at: new Date().toISOString()
-        };
+    const { error } = await sb.from('profile').upsert(payload);
+    if(error) throw error;
 
-        if (avatarUrl) {
-          payload.avatar_url = avatarUrl;
-        }
-
-        const { error } = await sb
-          .from("profile")
-          .upsert(payload);
-
-        if (error) throw error;
-
-        showMsg("简介保存成功！", "success");
-        avatarFile.value = "";
-      } catch (err) {
-        showMsg("保存失败：" + err.message, "error");
-      } finally {
-        saveIntroBtn.disabled = false;
-      }
-    };
-
-    uploadWorkBtn.onclick = async function () {
-      uploadWorkBtn.disabled = true;
-
-      try {
-        const file = workFile.files[0];
-        const category = cateInput.value.trim();
-
-        if (!file) {
-          showMsg("请先选择要上传的作品图片。", "error");
-          return;
-        }
-
-        if (!category) {
-          showMsg("请填写作品分类。", "error");
-          return;
-        }
-
-        const imgUrl = await uploadFile(file);
-
-        const { error } = await sb
-          .from("works")
-          .insert({
-            category: category,
-            img_url: imgUrl,
-            sort: 0
-          });
-
-        if (error) throw error;
-
-        showMsg("作品上传成功！刷新前台即可看到。", "success");
-        workFile.value = "";
-        cateInput.value = "";
-      } catch (err) {
-        showMsg("上传失败：" + err.message, "error");
-      } finally {
-        uploadWorkBtn.disabled = false;
-      }
-    };
-  </script>
+    show(profileMsg, '简介保存成功！', 'success');
+    avatarFile.value = '';
+    $('avatarPrev').style.display = 'none';
+    $('avatarPrev').innerHTML = '';
+  }catch(err){
+    show(profileMsg, '保存失败：' + (err.message || err), 'error');
+  }finally{
+    saveIntroBtn.disabled = false;
+    saveIntroBtn.textContent = old;
+  }
+});
+</script>
 </body>
 </html>
